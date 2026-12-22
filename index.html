@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>超级辣辣连连看</title>
+  <meta name="description" content="辣辣的占座大作战：单击打叉排除，双击放辣辣；每行、每列、每种颜色各一只辣辣，八格之内不能贴贴。">
+  <meta name="theme-color" content="#FFF5E8">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="超级辣辣连连看">
+  <meta name="application-name" content="超级辣辣连连看">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script src="./puzzles.js?v=2" defer></script>
+  <script src="./game.js?v=2" defer></script>
+</head>
+<body>
+  <!-- 内联图标：避免任何外部依赖，离线也能正常显示。 -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.82-.33 1.7 1.7 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .33-1.82 1.7 1.7 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.82.33H9a1.7 1.7 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.33 1.82V9a1.7 1.7 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.2M6.5 6.7A18 18 0 0 0 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l1.4-2h7.2L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="M19 3l-8.5 8.5"/><path d="M7.3 11.4l5.3 5.3-4.1 3.7a2 2 0 0 1-2.7-.1l-2.4-2.4a2 2 0 0 1 0-2.8l3.9-3.7Z"/><path d="M9.4 13.5l4.3 4.3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.7-4.4L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.7 4.4L20 16"/><path d="M20 20v-4h-4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><path d="M12 13.2c-2.9 0-5.2 1.6-5.2 3.7 0 1.5 1.3 2.3 2.6 2.3.8 0 1.4-.3 2.6-.3s1.8.3 2.6.3c1.3 0 2.6-.8 2.6-2.3 0-2.1-2.3-3.7-5.2-3.7Z" fill="currentColor" stroke="none"/><ellipse cx="6.1" cy="10" rx="2.1" ry="2.8" transform="rotate(-22 6.1 10)" fill="currentColor" stroke="none"/><ellipse cx="10.1" cy="6.7" rx="2" ry="2.8" transform="rotate(-7 10.1 6.7)" fill="currentColor" stroke="none"/><ellipse cx="14.2" cy="6.7" rx="2" ry="2.8" transform="rotate(7 14.2 6.7)" fill="currentColor" stroke="none"/><ellipse cx="18.1" cy="10" rx="2.1" ry="2.8" transform="rotate(22 18.1 10)" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-8a5.1 5.1 0 0 0 0-7.2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M9.5 18h5"/><path d="M3 9a9 9 0 0 1 15.5-5.2"/><path d="M19.5 3.8v4.3h-4.3"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A8.8 8.8 0 0 0 12 3Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="10" cy="6.5" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="16.5" cy="10" r="1"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- ============================================================ -->
+    <!-- 首页 -->
+    <!-- ============================================================ -->
+    <section class="screen home-screen" id="homeScreen" aria-labelledby="homeTitle">
+      <header class="home-top">
+        <div class="brand-chip" aria-label="辣辣猫屋">
+          <span class="brand-badge" aria-hidden="true">辣</span>
+          <span class="brand-name">辣辣猫屋</span>
+        </div>
+        <div class="top-tools">
+          <button class="circle-btn" id="homeGalleryBtn" type="button" aria-label="翻开辣辣相册">
+            <svg class="icon"><use href="#i-camera"/></svg>
+          </button>
+          <button class="circle-btn" id="homeLevelsBtn" type="button" aria-label="选择关卡">
+            <svg class="icon"><use href="#i-grid"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="home-hero">
+        <div class="kicker">
+          <svg class="paw-icon" aria-hidden="true"><use href="#i-paw"/></svg>
+          辣辣的占座大作战
+        </div>
+        <h1 class="hero-title" id="homeTitle" aria-label="超级辣辣连连看">
+          <span class="hero-title-line">超级<span class="spicy-text">辣辣</span></span>
+          <span class="hero-title-line second">连连看</span>
+          <span class="title-seal" aria-hidden="true">辣</span>
+        </h1>
+        <p class="hero-desc">每一只辣辣，都有只属于它的颜色。<br>帮它找到一个不打架的好位置。</p>
+      </div>
+
+      <section class="home-wall-section" aria-labelledby="wallTitle">
+        <div class="section-heading">
+          <h2 id="wallTitle">辣辣的六连拍 <span class="count-pill">6 / 6</span></h2>
+          <button class="text-link" id="homeGalleryBtn2" type="button">翻开相册 <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="home-wall" id="homeWall" aria-label="辣辣的六张照片"></div>
+        <div class="home-quote" aria-hidden="true">
+          <span class="home-quote-mark">“</span>
+          <p>先占为敬，剩下的慢慢来。<span>— 辣辣</span></p>
+        </div>
+      </section>
+
+      <div class="home-actions">
+        <button class="primary-btn" id="startBtn" type="button">
+          <span class="primary-icon"><svg class="icon"><use href="#i-play"/></svg></span>
+          <span class="primary-copy">
+            <strong id="startBtnLabel">开始占座</strong>
+            <small id="startBtnMeta">第 1 关 · 6×6</small>
+          </span>
+          <svg class="icon primary-arrow"><use href="#i-arrow-right"/></svg>
+        </button>
+        <div class="secondary-row">
+          <button class="soft-btn" id="howBtn" type="button">
+            <svg class="icon"><use href="#i-sparkles"/></svg>
+            怎么玩
+          </button>
+          <button class="soft-btn special-btn" id="specialBtn" type="button">
+            <span class="mini-67" aria-hidden="true">67</span>
+            原版同款
+          </button>
+        </div>
+        <p class="home-progress" id="homeProgress">已通关 0 / 27 · 全部关卡已开放</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 游戏 -->
+    <!-- ============================================================ -->
+    <section class="screen game-screen" id="gameScreen" hidden aria-labelledby="levelTitle">
+      <header class="game-top">
+        <button class="circle-btn" id="backBtn" type="button" aria-label="回到首页">
+          <svg class="icon"><use href="#i-arrow-left"/></svg>
+        </button>
+        <div class="game-title-wrap">
+          <span class="game-brand">超级辣辣连连看</span>
+          <h1 id="levelTitle">第 1 关</h1>
+        </div>
+        <div class="top-tools">
+          <button class="circle-btn" id="eyeBtn" type="button" aria-label="色弱模式" aria-pressed="false">
+            <svg class="icon"><use href="#i-eye"/></svg>
+          </button>
+          <button class="circle-btn" id="gameSettingsBtn" type="button" aria-label="设置">
+            <svg class="icon"><use href="#i-settings"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="game-subhead">
+        <button class="help-bubble" id="helpBtn" type="button" aria-label="查看玩法说明">?</button>
+        <button class="roster-ticket" id="gameGalleryBtn" type="button" aria-label="打开辣辣相册">
+          <span class="roster-group" id="rosterGroup" aria-hidden="true"></span>
+          <span class="roster-copy"><b>辣辣军团</b><small>六张写真待命</small></span>
+        </button>
+        <div class="progress-pill" aria-live="polite" aria-label="落座进度">
+          <svg class="paw-icon" aria-hidden="true"><use href="#i-paw"/></svg>
+          <b><span id="progressCount">0</span><span class="slash">/</span><span id="progressTotal">6</span></b>
+        </div>
+      </div>
+
+      <div class="rule-bar" aria-label="三条规则">
+        <div class="rule-item">
+          <span class="rule-mini" data-mini="color" aria-hidden="true"></span>
+          <p><b>1 种颜色</b><span>1 只辣辣</span></p>
+        </div>
+        <span class="rule-sep" aria-hidden="true"></span>
+        <div class="rule-item">
+          <span class="rule-mini" data-mini="rowcol" aria-hidden="true"></span>
+          <p><b>每行每列</b><span>各 1 只</span></p>
+        </div>
+        <span class="rule-sep" aria-hidden="true"></span>
+        <div class="rule-item">
+          <span class="rule-mini" data-mini="noadj" aria-hidden="true"></span>
+          <p><b>辣辣不能</b><span>相邻贴贴</span></p>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <span class="status-led" aria-hidden="true"></span>
+        <span class="status-text" id="statusText" role="status" aria-live="polite">单击打 × 排除，双击请辣辣落座</span>
+        <span class="status-timer" id="timer" aria-label="本关用时">00:00</span>
+        <button class="restart-mini" id="restartBtn" type="button" aria-label="重玩本关">
+          <svg class="icon"><use href="#i-refresh"/></svg>
+        </button>
+      </div>
+
+      <div class="board-panel" id="boardPanel">
+        <div class="board-wrap" id="boardWrap">
+          <div class="coord-cols" id="coordCols" aria-hidden="true"></div>
+          <div class="coord-rows" id="coordRows" aria-hidden="true"></div>
+          <div class="board" id="board" role="grid" aria-label="辣辣占座棋盘。单击打叉排除，双击放辣辣。"></div>
+        </div>
+      </div>
+
+      <div class="game-spacer" id="gameSpacer">
+        <div class="game-mascot" id="gameMascot" aria-hidden="true">
+          <img id="mascotImg" src="./assets/photos/lala-5-sm.webp" width="144" height="144" alt="">
+          <div class="mascot-note">
+            <span class="mascot-label"><svg class="paw-icon"><use href="#i-paw"/></svg> 辣辣的小纸条</span>
+            <p id="mascotText">每行、每列、每种颜色，各一只；八格之内不能贴贴。</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="action-bar" aria-label="游戏操作">
+        <button class="action" id="clearBtn" type="button" aria-label="清空所有辣辣和叉叉">
+          <span class="action-icon soft-broom"><svg class="icon"><use href="#i-broom"/></svg></span>
+          <span class="action-label">清除</span>
+        </button>
+        <button class="action action-feature" id="showBtn" type="button" aria-label="显示一只辣辣">
+          <span class="action-photo">
+            <img id="showCat" src="./assets/photos/lala-4-sm.webp" width="64" height="64" alt="">
+          </span>
+          <span class="action-label">显示</span>
+          <span class="badge" id="showBadge">3</span>
+        </button>
+        <button class="action action-feature" id="hintBtn" type="button" aria-label="提示下一步">
+          <span class="action-icon bell-icon"><svg class="icon"><use href="#i-bell"/></svg></span>
+          <span class="action-label">提示</span>
+          <span class="badge" id="hintBadge">5</span>
+        </button>
+        <button class="action" id="coordsBtn" type="button" aria-label="显示行列坐标" aria-pressed="false">
+          <span class="action-icon soft-pin"><svg class="icon"><use href="#i-pin"/></svg></span>
+          <span class="action-label">坐标</span>
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 弹层：玩法 -->
+  <!-- ============================================================ -->
+  <dialog class="sheet" id="rulesDialog" aria-labelledby="rulesTitle">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <div>
+          <span class="sheet-kicker">LALA'S RULES</span>
+          <h2 id="rulesTitle">辣辣占座守则</h2>
+        </div>
+        <button class="circle-btn sheet-close" type="button" data-close="rulesDialog" aria-label="关闭玩法说明">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="sheet-body rules-body">
+        <p class="lead">辣辣只肯坐在舒服、又没人抢的位置。整块棋盘有 3 个小秘密：</p>
+        <div class="rule-detail">
+          <span class="rule-detail-art" data-mini="color" data-size="large" aria-hidden="true"></span>
+          <div>
+            <h3><span class="rule-no">01</span>一种颜色，一只辣辣</h3>
+            <p>每一种颜色是一块相连的地盘，地盘里只能有一只辣辣。这只辣辣只认这一块颜色。</p>
+          </div>
+        </div>
+        <div class="rule-detail">
+          <span class="rule-detail-art" data-mini="rowcol" data-size="large" aria-hidden="true"></span>
+          <div>
+            <h3><span class="rule-no">02</span>每行每列，各有一只</h3>
+            <p>每一横行、每一竖列都只能出现一只辣辣。放满之后，每一行、每一列、每一种颜色都刚好一只。</p>
+          </div>
+        </div>
+        <div class="rule-detail">
+          <span class="rule-detail-art" data-mini="noadj" data-size="large" aria-hidden="true"></span>
+          <div>
+            <h3><span class="rule-no">03</span>辣辣不能贴贴</h3>
+            <p>上下左右不能相邻，斜对角也不行。以一只辣辣为中心，周围八格都不能再放别的辣辣。</p>
+          </div>
+        </div>
+        <div class="how-list">
+          <h3>怎么玩</h3>
+          <p><b>单击</b>空格子：打 ×，排除这里不是辣辣；<b>再单击 ×</b>：取消排除。<b>双击</b>格子：请辣辣落座；<b>双击</b>已经落座的辣辣：把它抱走。</p>
+          <p>放错位置的辣辣会出现红圈，或者等你点「提示」时提醒你。<b>清除</b>：清空本关所有的辣辣和叉叉。<b>显示</b>：直接放好一只（每关 3 次）。<b>提示</b>：告诉你下一步该看哪个格子（每关 5 次）。<b>坐标</b>：打开 A–I&nbsp;/&nbsp;1–9 的行列坐标。</p>
+        </div>
+      </div>
+      <footer class="sheet-foot">
+        <button class="primary-btn compact" type="button" data-close="rulesDialog">
+          <span class="primary-copy"><strong>知道啦，开始占座</strong><small>辣辣已经等不及了</small></span>
+          <svg class="icon primary-arrow"><use href="#i-arrow-right"/></svg>
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- ============================================================ -->
+  <!-- 弹层：相册 -->
+  <!-- ============================================================ -->
+  <dialog class="sheet" id="galleryDialog" aria-labelledby="galleryTitle">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <div>
+          <span class="sheet-kicker">LALA'S ALBUM</span>
+          <h2 id="galleryTitle">辣辣的六连拍</h2>
+        </div>
+        <button class="circle-btn sheet-close" type="button" data-close="galleryDialog" aria-label="关闭相册">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="sheet-body">
+        <p class="lead">六张照片，六种辣辣。玩的时候它们会轮流变成棋盘上的猫猫贴纸。</p>
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <div class="gallery-footer-note">
+          <svg class="paw-icon" aria-hidden="true"><use href="#i-paw"/></svg>
+          照片都是辣辣本辣，禁止偷猫。
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================ -->
+  <!-- 弹层：选关 -->
+  <!-- ============================================================ -->
+  <dialog class="sheet" id="levelsDialog" aria-labelledby="levelsTitle">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <div>
+          <span class="sheet-kicker">CHOOSE A SPOT</span>
+          <h2 id="levelsTitle">今天坐哪一关？</h2>
+        </div>
+        <button class="circle-btn sheet-close" type="button" data-close="levelsDialog" aria-label="关闭选关">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="sheet-body" id="levelsBody"></div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================ -->
+  <!-- 弹层：设置 -->
+  <!-- ============================================================ -->
+  <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <div>
+          <span class="sheet-kicker">LALA'S CONTROL ROOM</span>
+          <h2 id="settingsTitle">猫屋设置</h2>
+        </div>
+        <button class="circle-btn sheet-close" type="button" data-close="settingsDialog" aria-label="关闭设置">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </header>
+      <div class="sheet-body settings-body">
+        <button class="setting-row" id="soundToggle" type="button" role="switch" aria-checked="true">
+          <span class="setting-icon"><svg class="icon"><use href="#i-volume"/></svg></span>
+          <span class="setting-copy"><b>喵喵音效</b><small>落座、提示和通关都有小声音</small></span>
+          <span class="switch" aria-hidden="true"><span></span></span>
+        </button>
+        <button class="setting-row" id="colorblindToggle" type="button" role="switch" aria-checked="false">
+          <span class="setting-icon"><svg class="icon"><use href="#i-palette"/></svg></span>
+          <span class="setting-copy"><b>色弱模式</b><small>给每种颜色加上编号和纹理</small></span>
+          <span class="switch" aria-hidden="true"><span></span></span>
+        </button>
+        <button class="setting-row" id="coordsToggle" type="button" role="switch" aria-checked="false">
+          <span class="setting-icon pin-color"><svg class="icon"><use href="#i-pin"/></svg></span>
+          <span class="setting-copy"><b>行列坐标</b><small>棋盘的 A–I&nbsp;/&nbsp;1–9 小标签</small></span>
+          <span class="switch" aria-hidden="true"><span></span></span>
+        </button>
+        <div class="settings-divider"></div>
+        <div class="settings-actions">
+          <button class="outline-btn" id="settingsRestartBtn" type="button">
+            <svg class="icon"><use href="#i-refresh"/></svg>
+            重玩本关
+          </button>
+          <button class="outline-btn danger" id="resetProgressBtn" type="button">
+            清空通关记录
+          </button>
+        </div>
+        <p class="settings-note">进度会自动保存在这台手机上。<br>把网页添加到主屏幕，就能像 App 一样打开。</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================ -->
+  <!-- 弹层：通关 -->
+  <!-- ============================================================ -->
+  <dialog class="win-dialog" id="winDialog" aria-labelledby="winTitle">
+    <div class="win-card">
+      <div class="confetti" id="winConfetti" aria-hidden="true"></div>
+      <div class="win-topline">
+        <span class="win-stamp">占座成功</span>
+        <button class="circle-btn win-close" type="button" data-close="winDialog" aria-label="关闭通关提示">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <h2 id="winTitle">喵！全部落座</h2>
+      <p class="win-sub" id="winSub">第 1 关，被辣辣拿下啦。</p>
+      <div class="win-photo-strip" id="winPhotoStrip" aria-hidden="true"></div>
+      <div class="win-stats">
+        <div><span>本关用时</span><b id="winTime">00:00</b></div>
+        <div><span>用了帮手</span><b id="winHelp">0 次</b></div>
+        <div><span>最好成绩</span><b id="winBest">00:00</b></div>
+      </div>
+      <button class="primary-btn compact" id="nextLevelBtn" type="button">
+        <span class="primary-copy"><strong id="nextLevelLabel">下一关</strong><small id="nextLevelMeta">继续帮辣辣占座</small></span>
+        <svg class="icon primary-arrow"><use href="#i-arrow-right"/></svg>
+      </button>
+      <div class="win-extra">
+        <button class="soft-btn" id="winReplayBtn" type="button">重玩本关</button>
+        <button class="soft-btn" id="winHomeBtn" type="button"><svg class="icon"><use href="#i-home"/></svg>回到首页</button>
+      </div>
+      <button class="win-gallery-link" id="winGalleryBtn" type="button">翻开辣辣相册，看看谁最得意 <span aria-hidden="true">→</span></button>
+    </div>
+  </dialog>
+
+  <!-- ============================================================ -->
+  <!-- 确认弹层 -->
+  <!-- ============================================================ -->
+  <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="confirm-card">
+      <span class="confirm-icon"><svg class="icon"><use href="#i-refresh"/></svg></span>
+      <h2 id="confirmTitle">要清空通关记录吗？</h2>
+      <p id="confirmText">27 个关卡的记录都会消失，辣辣会重新等你来占座。</p>
+      <div class="confirm-actions">
+        <button class="soft-btn" id="confirmCancel" type="button">先不要</button>
+        <button class="coral-btn" id="confirmOk" type="button">清空记录</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="rotate-overlay" aria-hidden="true">
+    <div class="rotate-card">
+      <svg class="icon"><use href="#i-rotate"/></svg>
+      <b>把手机竖过来</b>
+      <span>辣辣的棋盘更适合竖屏</span>
+    </div>
+  </div>
+</body>
+</html>

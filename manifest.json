@@ -1,0 +1,33 @@
+{
+  "name": "超级辣辣连连看",
+  "short_name": "超级辣辣连连看",
+  "description": "辣辣的占座大作战：单击打叉排除，双击放辣辣；每行、每列、每种颜色各一只辣辣，八格之内不能贴贴。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF5E8",
+  "theme_color": "#FFF5E8",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
